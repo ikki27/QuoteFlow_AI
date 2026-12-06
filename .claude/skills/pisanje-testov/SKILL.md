@@ -24,6 +24,8 @@ Pravilo projekta: **najprej test, nato koda.** Test opiše želeno vedenje in mo
 - API testi uporabljajo pripomočke iz `tests/v3_support.py`:
   `api` (fixture odjemalca), `Fake([vrstice])` (lažna baza), `call(client, method, path, body)`,
   `untouched(r, fake)` (422 brez pisanja), `reached(r, fake, 'funkcija')`, `fake.called('funkcija')`.
+- `Fake` vrne **iste vrstice za vsako poizvedbo**. Če točka izvede več poizvedb (npr. glava ponudbe, nato podrobnosti),
+  uporabi `Seq([glava], [vrstice…])` iz `v3_support.py`: vsak `execute()` dobi naslednji seznam (primer `test_potrebe.py`).
 - Neveljavne vhode zberi v seznam in uporabi `@pytest.mark.parametrize` (glej `BAD` v `test_vrste_dela.py`).
 - Testi z bazo imajo na vrhu
   `pytestmark = pytest.mark.skipif(not os.getenv('TEST_DATABASE_URL'), reason='Requires disposable local Supabase')`
@@ -55,6 +57,13 @@ npm run lint
 ```
 
 E2E (`npm run test:e2e`) poganjaj pri spremembah celotnega poteka; API je tam nadomeščen v `e2e/fixtures.ts`.
+Navigacija v e2e (ne ugibaj povezav): pod 800 px najprej `getByRole('button', {name: 'Meni'})`, nato
+`getByRole('navigation', {name: 'Glavna navigacija'}).getByRole('button', {name: 'Projekti', exact: true})`; dejanje na
+projektu odpre `rowAction(page, 'Obnova kopalnice', 'Ponudba')` iz `e2e/layout.ts`. Poslano ponudbo da `mockApi(page, {quote: 'poslana'})`
+(vzorec: `e2e/material-needs.spec.ts`).
+
+Windows (PowerShell): okoljske spremenljivke nastaviš z `$env:PYTHONPATH='.'` in
+`$env:TEST_DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres'`, Python je `.venv\Scripts\python`.
 
 ## Pasti, ki so se že zgodile
 
@@ -67,6 +76,8 @@ E2E (`npm run test:e2e`) poganjaj pri spremembah celotnega poteka; API je tam na
 - Testi `*_database.py` tečejo samo z lokalnim Supabase. Brez globalne namestitve: `npx supabase@latest start`,
   `npx supabase@latest db reset`, nato `TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres`.
   Če to ni mogoče, jasno povej, da niso tekli.
+- **Testi z bazo pričakujejo prazno lokalno bazo** (npr. »ni drugih ponudb«). Če si v lokalni Supabase ročno zapisal
+  podatke (demo, preizkus MCP), pred `*_database.py` poženi `npx supabase@latest db reset`, sicer pade ~40 testov.
 - **Kodiranje na Windows:** datoteke (npr. migracije) beri z `read_text(encoding='utf-8')`, sicer se `m²` pokvari.
 - **E2E na dveh širinah:** isti element ima lahko na telefonu drugačen videz (npr. panel `sheet-in` namesto `drawer-in`);
   pričakovanje veži na `info.project.name`.

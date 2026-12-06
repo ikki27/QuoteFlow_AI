@@ -26,7 +26,9 @@ in specifikacijo v `docs/specs/`, če obstaja.
    **Pisanje** je samo klic funkcije: `select * from quoteflow_private.<funkcija>(arg=>%s, ...)`.
    Če funkcija še ne obstaja, se ustavi in vprašaj uporabnika — potrebna je nova migracija v `supabase/migrations/`.
 7. **Status:** ustvarjanje vrne `201`, brisanje `204` (`Response(status_code=204)`).
-8. **Registracija:** nov modul dodaj v uvoz in zanko `for module in (...)` v `backend/app/main.py`.
+8. **Registracija:** nov modul dodaj v uvoz in zanko `for module in (...)` v `backend/app/main.py` — **v istem urejanju**
+   (uredi blok od uvoza do zanke ali zapiši datoteko naenkrat), sicer hook za lint vmes javi neuporabljen uvoz (F401).
+   Bralna točka z več poizvedbami: 404, ko glava ni najdena (tuje podjetje), 409, ko stanje dokumenta izračuna ne dovoli.
 9. **Frontend** (če je potreben): klic v `frontend/src/features/<domena>/api.ts` prek `services/api.ts`, tipi v `types.ts`.
 10. **Preverjanje:** `ruff check .` in `PYTHONPATH=. python -m pytest -q` v `backend/` morata uspeti.
 

@@ -7,6 +7,7 @@ import { createQuote, getQuote, getQuotes, sendQuote, updateQuote } from '../api
 import { defaultValidity, validityProblem } from '../validity';
 import { unitLabels } from '../../../utils/units';
 import { stateLabels, type Quote } from '../types';
+import MaterialNeeds from './MaterialNeeds';
 
 export default function QuoteEditor({ client, companyId, projectId, onEditItems }: { client: SupabaseClient; companyId: string; projectId: string; onEditItems?: () => void }) {
  const [quote, setQuote] = useState<Quote | null>(null);
@@ -69,5 +70,6 @@ export default function QuoteEditor({ client, companyId, projectId, onEditItems 
    ? <div className="row-actions" role="group" aria-label="Potrditev pošiljanja" ref={group} onKeyDown={e => { if (e.key === 'Escape' && !busy) setConfirming(false); }}><p>Po pošiljanju ponudbe ne bo več mogoče spreminjati. Za spremembe pripravite novo različico.</p><button type="button" disabled={busy} onClick={() => void send()}><Icon name="check"/>Potrdi pošiljanje</button><button type="button" className="secondary" disabled={busy} onClick={() => setConfirming(false)}>Prekliči</button></div>
    : <div className="row-actions"><button type="button" ref={sendButton} disabled={busy || empty || !!validity} onClick={() => setConfirming(true)}><Icon name="arrow"/>Pošlji stranki</button>{empty && <p className="field-help">Dodajte postavke z izmerami v Postavke projekta.</p>}{validity && <p className="field-help">{validity}</p>}</div>)}
   {!draft && (quote.stanje === 'poslana' || quote.stanje === 'zavrnjena') && !quote.nadomescena && <div className="row-actions"><button type="button" className="secondary" disabled={busy} onClick={() => void mutate(() => createQuote(client, companyId, projectId, { velja_do: defaultValidity() }))}><Icon name="refresh"/>Pripravi novo različico</button></div>}
+  {!draft && <MaterialNeeds key={quote.id} client={client} companyId={companyId} projectId={projectId} quoteId={quote.id}/>}
  </section>;
 }
