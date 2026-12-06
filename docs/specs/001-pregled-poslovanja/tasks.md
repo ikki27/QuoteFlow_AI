@@ -8,6 +8,8 @@
 - [x] 5. Lint in vsi testi uspejo (backend 1439, frontend 247)
 - [x] 6. Preverjanje v brskalniku (namizno in mobilno): `e2e/business-overview.spec.ts`, posnetka v `test-results/screens/us-14-pregled-*.png`
 - [x] 7. Posodobljena dokumentacija (README, stanje specifikacije)
+- [x] 8. Test na lokalnem Supabase: `backend/tests/test_pregled_database.py` (faze, osnutek ni vključen, izdan in plačan
+  račun iz posnetka ponudbe, izolacija podjetij, 403 za drugega mojstra, delavca, stranko in zunanjega uporabnika)
 
-Opomba: testi `*_database.py` niso tekli, ker lokalni Supabase CLI ni nameščen. E2E test
-`a11y-quotes-invoices.spec.ts › kontrolni test` na mobilni širini pade že pred to spremembo.
+Ob tem popravljeno: `test_katalog_v3_migracija_database.py` je na Windows bral migracije v napačnem kodiranju (`m²`),
+e2e `kontrolni test` je na telefonu pričakoval napačno animacijo (`drawer-in` namesto `sheet-in`).

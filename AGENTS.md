@@ -19,8 +19,9 @@ Vsi ukazi se izvajajo iz korena repozitorija, razen kjer je navedeno drugače.
 | E2E | — | `npm run test:e2e` (Playwright) |
 
 - Celotna aplikacija z Dockerjem: `cp .env.example .env` (če `.env` ne obstaja), nato `docker compose up --build -d`.
-- Lokalna baza: `supabase start` in `supabase db reset` (uporabi vse migracije). Testi `*_database.py` se zaženejo samo,
-  če je nastavljen `TEST_DATABASE_URL` na lokalni Supabase; sicer so preskočeni.
+- Lokalna baza: `npx supabase@latest start` in `npx supabase@latest db reset` (uporabi vse migracije; potreben Docker).
+  Testi `*_database.py` se zaženejo samo z
+  `TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres`; sicer so preskočeni.
 - CI (`.github/workflows/ci-cd.yml`) poganja iste ukaze: `lint`, `test`, `build`, ob pushu na `main` še `deploy`.
 
 ## Struktura projekta

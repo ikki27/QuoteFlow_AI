@@ -36,7 +36,7 @@ def template():
         try:
             with psycopg.connect(url, dbname=name) as db:
                 db.execute(AUTH)
-                for migration in DEPLOYED: db.execute((MIGRATIONS / migration).read_text()); db.commit()
+                for migration in DEPLOYED: db.execute((MIGRATIONS / migration).read_text(encoding='utf-8')); db.commit()
             yield url, name
         finally: control.execute(sql.SQL('drop database {} with (force)').format(sql.Identifier(name)))
 
@@ -84,7 +84,7 @@ def populate(db, unit_a1='m²', quote_line=False):
 
 def migration_sql():
     files = v3_migrations(); assert len(files) == 1, f'model v3 requires exactly one migration between 20261105140049 and 20261106200016, found {[f.name for f in files]}'
-    return files[0].read_text()
+    return files[0].read_text(encoding='utf-8')
 
 
 def schema_state(db):
@@ -131,7 +131,7 @@ def test_po_pretvorbi_ni_sestave_cenika_besedilne_vrste_dela_in_starih_funkcij(u
 
 def test_pretvorjeno_stanje_sprejme_celotno_verigo_migracij_22_tabel_s_prisiljenim_rls(upgrade):
     db = upgrade; populate(db); migration_sql()
-    for path in [*v3_migrations(), *later_migrations()]: db.execute(path.read_text()); db.commit()
+    for path in [*v3_migrations(), *later_migrations()]: db.execute(path.read_text(encoding='utf-8')); db.commit()
     tables = {r['tablename']: r for r in db.execute("select tablename,c.relrowsecurity as rls,c.relforcerowsecurity as forced from pg_tables t join pg_class c on c.relname=t.tablename join pg_namespace n on n.oid=c.relnamespace and n.nspname=t.schemaname where t.schemaname='quoteflow'")}
     assert set(tables) == EXPECTED_V3 and all(t['rls'] and t['forced'] for t in tables.values())
     assert db.execute('select count(*) as n from quoteflow.postavka_cenika').fetchone()['n'] == 8
