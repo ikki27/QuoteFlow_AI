@@ -87,6 +87,11 @@ const quoteLines=[
  {id:'l2',postavka_cenika_id:'i2',zaporedje:2,naziv:'Polaganje keramike',opis:'Priprava podlage in polaganje',vrsta_dela:'Keramika',enota:'m2',cena_na_enoto:'100.0000',kolicina:'1.0000',izmera_skupaj:'2.0000',popust:'0.100000',stopnja_ddv:'0.220000',neto:'180.00',ddv:'39.60',koncna_cena:'219.60',
   materiali:[{material_id:'m1',naziv:'Lepilo za ploščice',enota:'kg',kolicina_na_enoto:'4.5000',cena_na_enoto:'2.5000',kolicina_skupaj:'9.0000'}]},
 ];
+// US-15: potrebe po materialu poslane ponudbe (lepilo 4,5 kg/m² × 2 m² = 9 kg, na zalogi 5 kg)
+const materialNeeds={ponudba_id:'q1',stevilka:'P-2026-001',razlicica:1,materiali:[
+ {material_id:'m1',sifra:'LEP-01',naziv:'Lepilo za ploščice',enota:'kg',potrebno:'9.0000',na_zalogi:'5.0000',primanjkljaj:'4.0000',primerljivo:true,lokacije:[{lokacija:'Kombi',kolicina:'2.0000'},{lokacija:'Skladišče Maribor',kolicina:'3.0000'}]},
+ {material_id:'m2',sifra:'FUG-02',naziv:'Fugirna masa',enota:'kg',potrebno:'1.5000',na_zalogi:'12.0000',primanjkljaj:'0.0000',primerljivo:true,lokacije:[{lokacija:'Skladišče Maribor',kolicina:'12.0000'}]},
+]};
 const quoteBase={id:'q1',stevilka:'P-2026-001',razlicica:1,stanje:'osnutek',poslano_ob:null,odgovorjeno_ob:null,velja_do:'2026-12-06',nadomescena:false};
 export const quoteFull=(state:'osnutek'|'prazen'|'poslana')=>{
  const rows=state==='prazen'?[]:quoteLines;
@@ -139,6 +144,7 @@ export async function mockApi(page: Page, options: Mock = {}) {
   if (/^\/projekti\/[^/]+\/ponudbe$/.test(path)) return json([customerQuote(options.customerQuote ?? 'poslana')]);
   if (/^\/projekti\/[^/]+\/ponudbe\/[^/]+\/odlocitev$/.test(path)) return json(customerQuote('sprejeta'));
   if (/^\/podjetja\/.*\/projekti\/[^/]+\/ponudbe$/.test(path)) { const q = options.quote ?? 'osnutek', { postavke, ddv_po_stopnjah, ...summary } = quoteFull(q === 'brez' ? 'osnutek' : q); return json(q === 'brez' ? [] : [summary]); }
+  if (/^\/podjetja\/.*\/projekti\/[^/]+\/ponudbe\/q1\/potrebe-materiala$/.test(path)) return json(materialNeeds);
   if (/^\/podjetja\/.*\/projekti\/[^/]+\/ponudbe\/q1$/.test(path)) return json(quoteFull(options.quote === 'brez' ? 'osnutek' : (options.quote ?? 'osnutek')));
   const method = route.request().method();
   if (path === '/admin/vloge') { if (method === 'GET') return options.admin === 'napaka' ? json({ detail: 'Podatkovna baza trenutno ni na voljo.' }, 503) : json(options.admin === 'prazno' ? [] : roles); return json({}, method === 'POST' ? 201 : 200); }

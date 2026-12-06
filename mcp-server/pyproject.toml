@@ -1,0 +1,22 @@
+[project]
+name = "quoteflow-mcp"
+version = "0.1.0"
+description = "MCP strežnik, prek katerega kodirni agent uporablja aplikacijo QuoteFlow AI."
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.3,<3", "httpx>=0.27,<1", "python-dotenv>=1.0,<2"]
+
+[project.scripts]
+quoteflow-mcp = "quoteflow_mcp.server:main"
+
+[tool.setuptools.package-data]
+quoteflow_mcp = ["resources/*.md"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+ignore = ["E701", "E702"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

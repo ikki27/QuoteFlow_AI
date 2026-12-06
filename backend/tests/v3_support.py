@@ -56,6 +56,14 @@ class Fake:
     def wrote(self): return [sql for sql, _ in self.calls if 'quoteflow_private.' in sql]
 
 
+class Seq(Fake):
+    """Fake for routes with several queries: each execute() gets the next result list in order (then [])."""
+    def __init__(self, *results): super().__init__(); self.results = list(results)
+    def execute(self, sql, params=()):
+        self.calls.append((' '.join(sql.split()), params))
+        return Cursor(self.results.pop(0) if self.results else [])
+
+
 def qfp(code):
     class Custom(psycopg.DatabaseError): sqlstate = code
     return Custom()

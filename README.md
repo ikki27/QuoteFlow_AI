@@ -87,6 +87,10 @@ Potek skozi vmesnik (potrebujete mojstra s podjetjem z davčno številko, cenik 
 
 Na začetni strani mojster pri izbranem podjetju vidi **pregled poslovanja** (US-14): število projektov po fazah ter vsoto izdanih, plačanih in neplačanih računov ([specifikacija 001](docs/specs/001-pregled-poslovanja/spec.md)).
 
+Pod poslano, sprejeto ali zavrnjeno ponudbo mojster vidi **potrebe po materialu** (US-15): potrebno količino vsakega materiala iz
+posnetka ponudbe, zalogo na vseh lokacijah podjetja in primanjkljaj. Izračun zaloge ne rezervira in enot ne pretvarja
+([specifikacija 002](docs/specs/002-potrebe-po-materialu/spec.md)).
+
 Avtomatsko preverjanje istega poteka (API in Supabase Auth sta nadomeščena): `cd frontend && npm run test:e2e` (`e2e/acceptance.spec.ts`). Podrobnosti: [US-04–US-07](docs/razvoj/us-04-us-07-ponudbe-in-racuni.md).
 
 ## CI/CD in namestitev
@@ -126,7 +130,8 @@ V VS Code namesto tega odprite mapo projekta in zaženite razširitev Claude Cod
 | [`.claude/skills/`](.claude/skills/) | Ponovljivi postopki: `nova-api-tocka`, `pisanje-testov`, `pisanje-adr`, `nova-specifikacija`. |
 | [`.claude/settings.json`](.claude/settings.json) | Dovoljenja (prepoved branja `.env` in ključev, nevarnih ukazov) in hook za lint po urejanju. |
 | [`.claude/hooks/lint-changed.mjs`](.claude/hooks/lint-changed.mjs) | Po vsakem urejanju zažene Ruff ali ESLint za spremenjeno datoteko. |
-| [`.mcp.json`](.mcp.json) | MCP strežnika: Supabase (samo branje) in Playwright (brskalnik). |
+| [`.mcp.json`](.mcp.json) | MCP strežniki: Supabase (samo branje), Playwright (brskalnik) in lasten `quoteflow`. |
+| [`mcp-server/`](mcp-server/README.md) | Lasten MCP strežnik: agent prek obstoječega API z ločenim računom uporablja aplikacijo (5 orodij, 1 vir). |
 | [`docs/specs/`](docs/specs/) | Specifikacije funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`). |
 | [`docs/adr/`](docs/adr/) | Arhitekturne odločitve in predloga za nove. |
 
@@ -153,4 +158,5 @@ Izdani računi in poslane ponudbe so nespremenljivi posnetki, ki se hranijo 10 l
 - [US-04–US-07: ponudbe, izvedba in račun (#41–#51)](docs/razvoj/us-04-us-07-ponudbe-in-racuni.md) (delovni načrt: [mvp-ponudbe-racuni-design.md](docs/razvoj/mvp-ponudbe-racuni-design.md))
 - [Organizacija frontenda](docs/razvoj/frontend-arhitektura.md)
 - [Specifikacija 001: pregled poslovanja (US-14)](docs/specs/001-pregled-poslovanja/)
+- [Specifikacija 002: potrebe po materialu (US-15)](docs/specs/002-potrebe-po-materialu/)
 - [Zgodovina US-03–US-05: podatki ponudnika](docs/razvoj/us-03-us-05-podatki-ponudnika.md)

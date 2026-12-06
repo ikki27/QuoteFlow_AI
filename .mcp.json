@@ -8,6 +8,12 @@
       "type": "stdio",
       "command": "npx",
       "args": ["@playwright/mcp@latest"]
+    },
+    "quoteflow": {
+      "type": "stdio",
+      "command": "${QUOTEFLOW_MCP_PYTHON:-mcp-server/.venv/Scripts/python.exe}",
+      "args": ["-m", "quoteflow_mcp"],
+      "env": { "PYTHONPATH": "mcp-server" }
     }
   }
 }

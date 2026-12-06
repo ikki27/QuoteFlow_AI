@@ -8,4 +8,8 @@ export type QuoteInput = { velja_do?: string | null };
 export type CustomerMeasure = { zaporedje: number; enota: string; odstej: boolean; kosi: string; dolzina: string | null; visina: string | null; sirina: string | null; vrednost: string };
 export type CustomerQuoteLine = Omit<QuoteLine, 'id' | 'materiali'> & { izmere: CustomerMeasure[] };
 export type CustomerQuote = QuoteSummary & { podjetje_naziv: string; postavke: CustomerQuoteLine[]; ddv_po_stopnjah: VatTotal[] };
+// US-15: material needs of a sent quote vs. company stock; all quantities come from the backend
+export type StockLocation = { lokacija: string; kolicina: string };
+export type MaterialNeed = { material_id: string; sifra: string | null; naziv: string; enota: string; potrebno: string; na_zalogi: string | null; primanjkljaj: string | null; primerljivo: boolean; lokacije: StockLocation[] };
+export type MaterialNeeds = { ponudba_id: string; stevilka: string; razlicica: number; materiali: MaterialNeed[] };
 export const stateLabels: Record<string, string> = { osnutek: 'Osnutek', poslana: 'Poslana', sprejeta: 'Sprejeta', zavrnjena: 'Zavrnjena' };

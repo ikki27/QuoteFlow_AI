@@ -18,6 +18,10 @@ Vsi ukazi se izvajajo iz korena repozitorija, razen kjer je navedeno drugače.
 | Gradnja | `python -m compileall -q app` | `npm run build` |
 | E2E | — | `npm run test:e2e` (Playwright) |
 
+- Windows (PowerShell): `$env:PYTHONPATH='.'; .venv\Scripts\python -m pytest -q`; spremenljivke nastavljaš z `$env:IME='…'`.
+  Datotek z UTF-8 ne prepisuj z `Get-Content`/`Set-Content` (pokvari šumnike, doda BOM); uporabi orodja za urejanje.
+- MCP strežnik (`mcp-server/`): `python -m venv .venv`, `.venv/bin/pip install -r requirements-dev.txt`, testi
+  `.venv/bin/python -m pytest -q`, lint `.venv/bin/ruff check .`; podrobnosti v `mcp-server/README.md`.
 - Celotna aplikacija z Dockerjem: `cp .env.example .env` (če `.env` ne obstaja), nato `docker compose up --build -d`.
 - Lokalna baza: `npx supabase@latest start` in `npx supabase@latest db reset` (uporabi vse migracije; potreben Docker).
   Testi `*_database.py` se zaženejo samo z
@@ -37,6 +41,7 @@ frontend/src/features/  ena mapa na domeno: api.ts, types.ts, components/, hooks
 frontend/src/components/, utils/, lib/, services/   skupni gradniki, pomožne funkcije, Supabase, HTTP-odjemalec
 frontend/src/tests/     Vitest + Testing Library;  frontend/e2e/  Playwright
 supabase/migrations/    edini vir sheme baze (SQL migracije)
+mcp-server/             MCP strežnik (Python, uradni SDK mcp): agent prek njega uporablja aplikacijo (kliče backend API)
 scripts/                priprava baze (configure_database.py) in prvi administrator (bootstrap_admin.py)
 docs/                   zasnova, obseg, podatkovni model, arhitektura, zgodbe, wireframi, ADR, specifikacije
 .claude/skills/         ponovljivi postopki za agente (glej spodaj)
@@ -128,6 +133,11 @@ oddaljeno bazo Supabase (`vskltrufyfiysbntqgwi`, `pexllfgutqiormnabzxp`). Skrivn
 - `supabase` — oddaljeni projekt »CI/CD project« (ref `vskltrufyfiysbntqgwi`), **samo branje** (`read_only=true`);
   za pregled sheme, podatkov in dnevnikov.
 - `playwright` — brskalnik za preverjanje vmesnika in posnetke zaslona na lokalno zagnani aplikaciji.
+- `quoteflow` — lasten strežnik iz `mcp-server/`: agent z ločenim računom (vloga mojster) bere podjetja, projekte, ponudbe
+  in potrebe po materialu ter nastavi zalogo. Poverilnice so v okolju ali v
+  `mcp-server/.env` (ni v Gitu). Uporabi ga za vprašanja o **podatkih** aplikacije; za spremembe **kode** ga ne potrebuješ.
+  Pred pisalnim orodjem uporabniku povej, kaj boš spremenil. Novo orodje vedno kliče obstoječo pot API (nikoli baze
+  neposredno) in dobi test v `mcp-server/tests/`.
 
 Prijava v Supabase poteka ob prvi uporabi (OAuth prek `/mcp`); žetonov in gesel ne zapisuj v `.mcp.json`.
 Ob prvem zagonu `claude` v projektu strežnika odobri (ali `/mcp`).
