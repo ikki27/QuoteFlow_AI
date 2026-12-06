@@ -1,0 +1,62 @@
+---
+name: pisanje-testov
+description: Uporabi, preden spremeniš kodo backenda ali frontenda, in ko pišeš ali popravljaš teste (pytest v backend/tests, Vitest v frontend/src/tests). Opisuje pravilo »najprej test«, poimenovanje, pripomočke in ukaze.
+---
+
+# Pisanje testov po konvencijah QuoteFlow
+
+Pravilo projekta: **najprej test, nato koda.** Test opiše želeno vedenje in mora pred implementacijo pasti.
+
+## Postopek
+
+1. Iz zgodbe (`docs/05`) ali `docs/specs/<NNN>/spec.md` izpiši sprejemne kriterije.
+2. Za vsak kriterij napiši vsaj en test. Ime testa je slovenski stavek o vedenju.
+3. Poženi test in preveri, da pade iz pravega razloga (ne zaradi napake v uvozu ali sintaksi).
+4. Implementiraj, ponovno poženi, nato poženi še celoten nabor in lint.
+
+## Backend (pytest)
+
+| Vrsta | Datoteka | Kdaj |
+|---|---|---|
+| API brez baze | `tests/test_<domena>.py` | validacija, statusne kode, ključi odgovora, klic prave funkcije |
+| Z bazo | `tests/test_<domena>_database.py` | RLS, izolacija podjetij, funkcije `quoteflow_private` |
+
+- API testi uporabljajo pripomočke iz `tests/v3_support.py`:
+  `api` (fixture odjemalca), `Fake([vrstice])` (lažna baza), `call(client, method, path, body)`,
+  `untouched(r, fake)` (422 brez pisanja), `reached(r, fake, 'funkcija')`, `fake.called('funkcija')`.
+- Neveljavne vhode zberi v seznam in uporabi `@pytest.mark.parametrize` (glej `BAD` v `test_vrste_dela.py`).
+- Testi z bazo imajo na vrhu
+  `pytestmark = pytest.mark.skipif(not os.getenv('TEST_DATABASE_URL'), reason='Requires disposable local Supabase')`
+  in tečejo le na lokalnem Supabase (`supabase start`, `supabase db reset`). Nikoli na oddaljeni bazi.
+- Vsaka nova poslovna operacija potrebuje test izolacije: uporabnik drugega podjetja dobi 404/403.
+
+Ukazi (v `backend/`):
+
+```sh
+PYTHONPATH=. python -m pytest -q tests/test_<domena>.py   # en modul
+PYTHONPATH=. python -m pytest -q                         # vse
+ruff check .
+```
+
+## Frontend (Vitest + Testing Library)
+
+- Datoteka: `frontend/src/tests/<domena>.test.tsx`; ime v `describe`/`it` je slovensko.
+- API je vedno lažen: `vi.mock('../services/api', () => ({ api: vi.fn() }))`, nato `vi.mocked(api).mockImplementation(...)`.
+- Elemente iščeš po vlogi in oznaki (`findByRole('button', {name: '…'})`, `getByLabelText('…')`), ne po razredih CSS.
+- Uporabnikova dejanja izvajaš z `userEvent`; preveri, s katero potjo, metodo in telesom je bil poklican `api`.
+- Pomožni `render` je v `src/tests/render.tsx`, nastavitev v `src/tests/setup.ts`.
+
+Ukazi (v `frontend/`):
+
+```sh
+npx vitest run src/tests/<domena>.test.tsx   # en modul
+npm test                                     # vse
+npm run lint
+```
+
+E2E (`npm run test:e2e`) poganjaj pri spremembah celotnega poteka; API je tam nadomeščen v `e2e/fixtures.ts`.
+
+## Ne počni
+
+- Ne briši ali oslabi obstoječih testov, da bi nov test uspel. Če je obstoječi test napačen, vprašaj uporabnika.
+- Ne uporabljaj `skip`/`only` v oddani kodi.

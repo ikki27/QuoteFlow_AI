@@ -1,32 +1,118 @@
-# QuoteFlow AI
+# QuoteFlow AI — navodila za agente
 
-## Organizacija agentov: Claude in OpenAI
+Večpodjetniška spletna aplikacija za projekte, cenik, materiale, ponudbe in račune.
+Sklad: React + TypeScript + Vite (frontend), Python 3.13 + FastAPI (backend), Supabase PostgreSQL in Supabase Auth.
+Jezik dokumentacije, commitov, PR-jev in testnih imen je slovenščina.
 
-- Glavna seja je Chief of Staff v Claude Code ter ChatGPT Work/Codex. Pred usmerjanjem preberi `.claude/team/CHIEF-OF-STAFF.md`, `ROSTER.md` in `MODELS.md` ter jim sledi v okviru dovoljenj trenutnega okolja. Odgovor začni z vrstico **Routing:**. Za vprašanja in upravljanje agentov zadošča način Direct; vseh ekip ne zaganjaj samodejno.
-- **Skupni spomin:** na začetku vsake seje preberi `.agent-memory/MEMORY.md` (protokol in kazalo) in `.agent-memory/status.md` (trenutno stanje dela), preden raziskuješ projekt. Ko se stanje dela spremeni, posodobi `status.md`; trajna dejstva (želje uporabnika, popravki, odločitve) zapiši v `.agent-memory/` po protokolu iz `MEMORY.md`. Zasebni spomin posameznega okolja drugemu ni viden. Mapa je lokalna (gitignore); če v svežem klonu manjka, to povej in nadaljuj brez nje.
-- Claude Code uporablja `.claude/agents/<team>/*.md` in `CLAUDE.md`; Codex uporablja `.codex/agents/*.toml`. Telo navodil v ustrezni Claude datoteki je skupni vir odgovornosti. Tehnični kontekst iz `CLAUDE.md` preberi enkrat; sklic `@AGENTS.md` ne pomeni ponovnega krožnega nalaganja.
-- Modeli in Claude hooki niso prenosljivi samodejno. Uporabi native konfiguracijo trenutnega okolja, dejansko razpoložljiva orodja in preslikavo v `MODELS.md`. Ne trdi, da so dovoljenja, spomin ali hooki vključeni, če niso.
-- Če lokalni paket `.claude/` ali `.codex/` v svežem klonu manjka, to jasno povej; uporabljaj razpoložljiva projektna navodila in javno dokumentacijo, ne domnevaj nameščenih agentov ali hookov.
-- Izbira modela razvojnega pomočnika ne spreminja modela ali ponudnika AI v aplikaciji QuoteFlow. Poslovne odločitve določa potrjena arhitektura in ADR.
+## Ukazi
 
-- Vse razvojno delo projekta opravljaj v tem repozitoriju.
-- RIRIS in uporabnikovi dogovori določajo zahteve aplikacije. OPP je ločena študija in ne omejuje razvoja.
-- Pred implementacijo preberi docs/01–04. README mora jasno ločevati izvedene in načrtovane funkcije.
-- Uporabljaj primarni projektni model iz docs/03: 22 tabel, podjetja, projekti, ekipe, cenik, vrste dela, materiali, postavke projekta z izmerami, ponudbe in računi. Starega RFQ-modela ne vračaj.
-- Potrjeni obseg določa docs/02: F1–F7 MVP, F8–F22 pozneje in F23–F27 možne nadgradnje. AI pomoč pri projektih (F16–F20) je načrtovana po MVP. Nove zgodbe v docs/05 niso samodejna preslikava starih GitHub nalog.
-- Cene, količine, popuste, DDV, stanja projektov in izolacijo podjetij preverja programska logika ter omejitve baze. Poslane ponudbe in izdani računi so nespremenljivi.
-- Poslovni dostop preverjaj na backendu za vsako podjetje. Globalni vlogi sta admin in stranka; mojster in delavec veljata pri določenem podjetju. Stranka ne vidi osnutkov ali internih materialnih sestav.
-- Pred uvajanjem poslovnih tabel pripravi migracije, neprivilegirano aplikacijsko vlogo in teste izolacije.
+Vsi ukazi se izvajajo iz korena repozitorija, razen kjer je navedeno drugače.
 
-- Git remote origin: https://github.com/mocaales/QuoteFlow_AI.git. Ne izvajaj commit ali push brez novega izrecnega navodila uporabnika.
-- Baza: Supabase QuoteFlow_AI, ref pexllfgutqiormnabzxp. Poslovna shema quoteflow, interne funkcije quoteflow_private.
-- Supabase Auth je vir identitete. Vloge določajo poslovna članstva, ne user_metadata.
-- Edini vir migracij je supabase/migrations; ne uvajaj Alembic vzporedno.
-- Primarni model je opisan v docs/03 in migraciji 20261103211654_v2_projects_roles_catalog.sql. Arhiv quoteflow_legacy_20261103 je dostopen le skrbniški povezavi in ni aplikacijski model.
-- authenticated ima samo branje z RLS; pisanje poteka prek ozkih funkcij v quoteflow_private s preverjanjem seje in vloge. Nove uporabniške postopke uvedi z ločeno migracijo in testi.
-- Cenik opisuje storitve oziroma delo; material in njegova zaloga po lokaciji sta ločena. Zaloga ne pripada postavki storitve.
-- Vsak poslovni zahtevek preveri žeton pri Supabase Auth, aktivno auth.sessions sejo in trenutne dodelitve vlog v bazi.
-- Frontend organiziraj po docs/razvoj/frontend-arhitektura.md: funkcionalnosti v features, sestava v app/pages, skupna infrastruktura v lib/services; poslovna pravila ostanejo na backendu.
+| Namen | Backend (`backend/`) | Frontend (`frontend/`) |
+|---|---|---|
+| Namestitev | `python -m venv .venv` in `.venv/bin/pip install -r requirements.txt` (Windows: `.venv\Scripts\pip`) | `npm ci` |
+| Zagon | `.venv/bin/python -m uvicorn app.main:app --port 8000` | `npm run dev` (http://localhost:5173, `/api` gre na :8000) |
+| Lint | `ruff check .` | `npm run lint` |
+| Testi | `PYTHONPATH=. python -m pytest -q` | `npm test` |
+| Pokritost | `PYTHONPATH=. python -m pytest -q --cov=app` | `npm run test:coverage` |
+| Gradnja | `python -m compileall -q app` | `npm run build` |
+| E2E | — | `npm run test:e2e` (Playwright) |
 
-- Najprej testi, nato koda: pred vsako spremembo kode napiši test, ki opisuje želeno vedenje, in preveri, da pred implementacijo pade. To velja za backend, bazo in frontend.
-- Frontend in videz preverjaj tudi v brskalniku: zaženi aplikacijo, zajemi posnetke zaslona na namizni in mobilni širini ter jih primerjaj z docs/wireframes in vizualnim sistemom. Delo je končano šele, ko vsi testi uspejo in posnetki ustrezajo pričakovanemu.
+- Celotna aplikacija z Dockerjem: `cp .env.example .env` (če `.env` ne obstaja), nato `docker compose up --build -d`.
+- Lokalna baza: `supabase start` in `supabase db reset` (uporabi vse migracije). Testi `*_database.py` se zaženejo samo,
+  če je nastavljen `TEST_DATABASE_URL` na lokalni Supabase; sicer so preskočeni.
+- CI (`.github/workflows/ci-cd.yml`) poganja iste ukaze: `lint`, `test`, `build`, ob pushu na `main` še `deploy`.
+
+## Struktura projekta
+
+```
+backend/app/            FastAPI: main.py (aplikacija), routers/ (končne točke po domenah),
+                        access.py (preverjanje vloge v podjetju), auth.py, database.py, errors.py, pricing.py
+backend/app/models/     skupni Pydantic tipi (common.py: Input, Plain)
+backend/tests/          pytest; v3_support.py ima Fake bazo in pomočnike (api, call, reached, untouched)
+frontend/src/app/       sestava aplikacije, Router, globalni slogi
+frontend/src/pages/     strani, ki sestavljajo funkcionalnosti
+frontend/src/features/  ena mapa na domeno: api.ts, types.ts, components/, hooks/
+frontend/src/components/, utils/, lib/, services/   skupni gradniki, pomožne funkcije, Supabase, HTTP-odjemalec
+frontend/src/tests/     Vitest + Testing Library;  frontend/e2e/  Playwright
+supabase/migrations/    edini vir sheme baze (SQL migracije)
+scripts/                priprava baze (configure_database.py) in prvi administrator (bootstrap_admin.py)
+docs/                   zasnova, obseg, podatkovni model, arhitektura, zgodbe, wireframi, ADR, specifikacije
+.claude/skills/         ponovljivi postopki za agente (glej spodaj)
+```
+
+## Dokumentacija: kje je in kdaj jo prebrati
+
+| Dokument | Preberi, ko … |
+|---|---|
+| `docs/01`–`04` (zasnova, obseg, podatkovni model, arhitektura) | … pred vsako implementacijo. |
+| `docs/02-funkcionalnosti-in-obseg.md` | … presojaš, ali je funkcionalnost v obsegu (F1–F7 MVP, F8–F22 pozneje, F23–F27 nadgradnje). |
+| `docs/05-uporabniske-zgodbe.md` | … začneš delo na zgodbi (US-xx) in potrebuješ sprejemne kriterije. |
+| `docs/06-wireframes.md`, `docs/wireframes/` | … spreminjaš uporabniški vmesnik. |
+| `docs/adr/` | … sprejemaš ali spreminjaš arhitekturno odločitev; nove pišeš po `adr-template.md`. |
+| `docs/specs/NNN-<ime>/` | … razvijaš novo funkcionalnost: `spec.md`, `plan.md`, `tasks.md`. |
+| `docs/razvoj/` | … nadaljuješ delo na že izvedeni zgodbi (zgodovina in podrobnosti). |
+| `docs/razvoj/frontend-arhitektura.md` | … dodajaš stran ali komponento. |
+
+## Skills (`.claude/skills/`)
+
+- `nova-api-tocka` — nova ali spremenjena končna točka FastAPI (s testi in po potrebi migracijo).
+- `pisanje-testov` — testi po konvencijah projekta (pytest, Vitest), najprej test.
+- `pisanje-adr` — nov zapis arhitekturne odločitve.
+- `nova-specifikacija` — `spec.md`, `plan.md` in `tasks.md` za novo funkcionalnost.
+
+## Konvencije kodiranja in poimenovanja
+
+- Domenski pojmi so slovenski in se ujemajo z bazo: `projekt`, `ponudba`, `racun`, `postavka`, `vrsta_dela`, `velja_do`.
+  Poti API so slovenske, v kebab-case in vezane na podjetje: `/api/podjetja/{company_id}/vrste-dela`.
+- Backend: en router na domeno v `backend/app/routers/<domena>.py`, registriran v `app/main.py`. Vhodni modeli dedujejo `Input`
+  (prepoveduje dodatna polja), zneski so `Decimal` z omejitvami `Field`. Dostop z `Depends(company_member('mojster'))`.
+- Pisanje v bazo samo prek funkcij `quoteflow_private.*`; `authenticated` ima le branje z RLS. Brez ORM, SQL s parametri `%s`.
+- Ruff: `line-length = 120`; kompakten zapis je dovoljen (glej `backend/pyproject.toml`).
+- Frontend: komponente v PascalCase (`ItemForm.tsx`), ostale datoteke v camelCase; API-klici gredo prek `services/api.ts`.
+  Poslovna pravila (cene, DDV, stanja) ostanejo na backendu; frontend le prikazuje in pošilja.
+- Testi: backend `tests/test_<domena>.py`, z bazo `tests/test_<domena>_database.py`; frontend `src/tests/<domena>.test.tsx`.
+  Imena testov so slovenski stavki, ki opišejo vedenje (`test_neveljavna_vrsta_dela_je_422_brez_klica_baze`).
+- Migracije: `supabase/migrations/<YYYYMMDDHHMMSS>_<opis>.sql`, vsaka sprememba sheme v novi datoteki.
+- Veje: `feat/…`, `fix/…`, `docs/…`, `ci/…`; v `main` samo prek pull requesta z zelenim CI.
+
+## Poslovna pravila, ki jih ne smeš kršiti
+
+- Primarni model je opisan v `docs/03` (22 tabel). Starega RFQ-modela ne vračaj.
+- Cene, količine, popuste, DDV, stanja projektov in izolacijo podjetij preverjata backend in omejitve baze.
+- Poslane ponudbe in izdani računi so nespremenljivi.
+- Supabase Auth je vir identitete; vloge določajo poslovna članstva v bazi, ne `user_metadata`. Globalni vlogi sta
+  admin in stranka; mojster in delavec veljata pri določenem podjetju. Stranka ne vidi osnutkov ali internih materialnih sestav.
+- Vsak poslovni zahtevek preveri žeton, aktivno sejo v `auth.sessions` in trenutne vloge v bazi.
+- Cenik opisuje storitve; material in zaloga po lokaciji sta ločena.
+- AI pomoč (F16–F20) je načrtovana po MVP; README mora ločevati izvedene in načrtovane funkcije.
+
+## Delovni postopek
+
+1. Preberi ustrezno dokumentacijo (tabela zgoraj) in, če obstaja, specifikacijo v `docs/specs/`.
+2. Najprej test: napiši test za želeno vedenje in preveri, da pred implementacijo pade.
+3. Implementiraj najmanjšo spremembo, da test uspe.
+4. **Pred oddajo spremembe obvezno poženi lint in teste** za backend in frontend (ukazi zgoraj). Če kateri pade,
+   sprememba ni končana. Pri spremembah vmesnika aplikacijo zaženi in preveri videz na namizni in mobilni širini.
+5. Posodobi dokumentacijo (README, `docs/razvoj/` ali spec), če se je vedenje spremenilo.
+
+## Brez izrecne potrditve uporabnika ne spreminjaj
+
+- `supabase/migrations/` — obstoječih migracij nikoli ne urejaj; nova migracija samo po potrditvi.
+- `.github/workflows/` — cevovod CI/CD in namestitev.
+- `.env`, `.env.*`, `compose.yaml`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `supabase/config.toml`.
+- `backend/pyproject.toml`, `frontend/eslint.config.js`, `frontend/package.json` (odvisnosti in pravila linta).
+- `docs/adr/` — sprejetih ADR ne prepisuj; spremembo zapiši kot nov ADR, ki starega nadomesti.
+- `scripts/` (skrbniški postopki nad produkcijsko bazo).
+
+Prav tako brez novega izrecnega navodila ne izvajaj `git commit`, `git push`, združevanja PR-jev in ukazov, ki pišejo v
+oddaljeno bazo Supabase (ref `pexllfgutqiormnabzxp`). Skrivnosti (`.env`, ključi) nikoli ne dodajaj v Git.
+
+## Zunanji sistemi (MCP)
+
+`.mcp.json` v korenu nastavi strežnike MCP:
+
+- `supabase` — oddaljena baza QuoteFlow_AI, **samo branje** (`read_only=true`); za pregled sheme, podatkov in dnevnikov.
+- `playwright` — brskalnik za preverjanje vmesnika in posnetke zaslona na lokalno zagnani aplikaciji.
+
+Prijava v Supabase poteka ob prvi uporabi (OAuth); žetonov ne zapisuj v repozitorij.
