@@ -33,12 +33,11 @@ playwright/.cache/
 .taste-skill/
 
 # AI in skills
-# Claude Code and Codex setup stays local.
-.claude/
+# AGENTS.md, CLAUDE.md, .mcp.json in .claude/skills/ so del repozitorija; osebne nastavitve ostanejo lokalne.
+.claude/*
+!.claude/skills/
 .codex/
 .agent-memory/
-AGENTS.md
-CLAUDE.md
 skills-lock.json
 
 # Editors and OS
