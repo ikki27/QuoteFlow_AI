@@ -109,7 +109,7 @@ docs/                   zasnova, obseg, podatkovni model, arhitektura, zgodbe, w
 - `scripts/` (skrbniški postopki nad produkcijsko bazo).
 
 Prav tako brez novega izrecnega navodila ne izvajaj `git commit`, `git push`, združevanja PR-jev in ukazov, ki pišejo v
-oddaljeno bazo Supabase (ref `pexllfgutqiormnabzxp`). Skrivnosti (`.env`, ključi) nikoli ne dodajaj v Git.
+oddaljeno bazo Supabase (`vskltrufyfiysbntqgwi`, `pexllfgutqiormnabzxp`). Skrivnosti (`.env`, ključi) nikoli ne dodajaj v Git.
 
 ## Senzorji in varnostne omejitve (`.claude/settings.json`)
 
@@ -125,7 +125,8 @@ oddaljeno bazo Supabase (ref `pexllfgutqiormnabzxp`). Skrivnosti (`.env`, ključ
 
 `.mcp.json` v korenu nastavi strežnike MCP:
 
-- `supabase` — oddaljena baza QuoteFlow_AI, **samo branje** (`read_only=true`); za pregled sheme, podatkov in dnevnikov.
+- `supabase` — oddaljeni projekt »CI/CD project« (ref `vskltrufyfiysbntqgwi`), **samo branje** (`read_only=true`);
+  za pregled sheme, podatkov in dnevnikov.
 - `playwright` — brskalnik za preverjanje vmesnika in posnetke zaslona na lokalno zagnani aplikaciji.
 
 Prijava v Supabase poteka ob prvi uporabi (OAuth prek `/mcp`); žetonov in gesel ne zapisuj v `.mcp.json`.
