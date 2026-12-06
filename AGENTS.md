@@ -93,7 +93,9 @@ docs/                   zasnova, obseg, podatkovni model, arhitektura, zgodbe, w
 2. Najprej test: napiši test za želeno vedenje in preveri, da pred implementacijo pade.
 3. Implementiraj najmanjšo spremembo, da test uspe.
 4. **Pred oddajo spremembe obvezno poženi lint in teste** za backend in frontend (ukazi zgoraj). Če kateri pade,
-   sprememba ni končana. Pri spremembah vmesnika aplikacijo zaženi in preveri videz na namizni in mobilni širini.
+   sprememba ni končana. Pri spremembah vmesnika aplikacijo zaženi in preveri videz na namizni in mobilni širini
+   (`npx playwright test e2e/<ime>.spec.ts`, posnetki v `frontend/test-results/screens/`).
+   Testov, ki niso tekli (npr. `*_database.py` brez lokalnega Supabase), ne prikazuj kot uspešnih.
 5. Posodobi dokumentacijo (README, `docs/razvoj/` ali spec), če se je vedenje spremenilo.
 
 ## Brez izrecne potrditve uporabnika ne spreminjaj
@@ -112,7 +114,7 @@ oddaljeno bazo Supabase (ref `pexllfgutqiormnabzxp`). Skrivnosti (`.env`, ključ
 
 - **Hook po urejanju:** `.claude/hooks/lint-changed.mjs` se zažene po vsakem `Edit`/`Write`. Za `backend/**/*.py` požene
   `ruff check`, za `frontend/**/*.ts(x)` `eslint`. Ob napaki agent dobi izpis in mora napako popraviti. Hook ne nadomesti
-  celotnega lint in testov pred oddajo.
+  celotnega lint in testov pred oddajo. Uvoz in njegovo uporabo dodaj v istem urejanju, sicer hook javi neuporabljen uvoz.
 - **Prepovedano (deny):** branje in urejanje `.env`, `.env.deploy`, `.env.local`, `*.pem`, `*.key`; ukazi `rm -rf`,
   `git push --force`/`-f`, `git reset --hard`, `git clean -fd`, `supabase db push`.
 - **Vedno vpraša (ask):** `git commit`, `git push`, `gh pr merge` ter urejanje `supabase/migrations/` in `.github/workflows/`.

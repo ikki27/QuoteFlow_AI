@@ -56,6 +56,17 @@ npm run lint
 
 E2E (`npm run test:e2e`) poganjaj pri spremembah celotnega poteka; API je tam nadomeščen v `e2e/fixtures.ts`.
 
+## Pasti, ki so se že zgodile
+
+- **Datumi v testih potečejo.** Ne piši fiksnih datumov za »prihodnost« (npr. `velja_do`); izračunaj jih relativno
+  (`defaultValidity()` iz `features/quotes/validity.ts`).
+- **`jest-dom` ni nameščen.** Namesto `toHaveTextContent` uporabi `expect(el.textContent).toContain(...)`.
+- **Nova komponenta na skupni strani** (npr. `WorkspacePage`) prejme od obstoječih testov lažni API, ki za neznane poti
+  vrne `[]`. Komponenta mora nepričakovan odgovor prikazati kot napako, ne pa podreti strani. Po spremembi skupne strani
+  vedno poženi **celoten** nabor in dodaj novo pot še v `e2e/fixtures.ts`.
+- Če lokalni Supabase ni na voljo, testi `*_database.py` ne tečejo. To jasno povej; SQL lahko dodatno preveriš na
+  začasni bazi (`docker run postgres:16-alpine`) z minimalno shemo.
+
 ## Ne počni
 
 - Ne briši ali oslabi obstoječih testov, da bi nov test uspel. Če je obstoječi test napačen, vprašaj uporabnika.

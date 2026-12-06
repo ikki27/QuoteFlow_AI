@@ -150,6 +150,14 @@ td.muted,.muted-value{color:var(--muted)}
 .overview-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .overview-actions .panel{display:flex;flex-direction:column;align-items:flex-start}
 .overview-actions .panel>p{flex:1}
+.business-overview h2{margin-bottom:12px}
+.phase-counts{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.phase-counts li{display:flex;flex-direction:column;gap:2px;background:var(--surface);border-radius:var(--radius-small);padding:8px 12px}
+.phase-counts strong{font-size:20px;line-height:24px}
+.invoice-totals{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.invoice-totals div{background:var(--surface);border-radius:var(--radius-small);padding:8px 12px}
+.invoice-totals dt{color:var(--muted)}
+.invoice-totals dd{margin:0;font-size:17px;font-weight:600}
 .membership-section h2{margin-bottom:8px}
 .membership-section td:last-child{text-align:right}
 .kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);box-shadow:var(--shadow-1);border-radius:var(--radius-card);margin:0 0 32px}

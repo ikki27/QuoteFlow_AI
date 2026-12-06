@@ -85,6 +85,8 @@ Potek skozi vmesnik (potrebujete mojstra s podjetjem z davčno številko, cenik 
 5. Mojster preveri prejemnika in rok plačila ter izda račun; stranka ga vidi.
 6. Mojster evidentira plačilo; projekt je zaključen.
 
+Na začetni strani mojster pri izbranem podjetju vidi **pregled poslovanja** (US-14): število projektov po fazah ter vsoto izdanih, plačanih in neplačanih računov ([specifikacija 001](docs/specs/001-pregled-poslovanja/spec.md)).
+
 Avtomatsko preverjanje istega poteka (API in Supabase Auth sta nadomeščena): `cd frontend && npm run test:e2e` (`e2e/acceptance.spec.ts`). Podrobnosti: [US-04–US-07](docs/razvoj/us-04-us-07-ponudbe-in-racuni.md).
 
 ## CI/CD in namestitev
@@ -150,4 +152,5 @@ Izdani računi in poslane ponudbe so nespremenljivi posnetki, ki se hranijo 10 l
 - [Administracija in US-08: delavci podjetja](docs/razvoj/admin-in-delavci-us-08.md) in [ADR-0013](docs/adr/0013-delavci-podjetja-in-skrbniski-pregled-vlog.md)
 - [US-04–US-07: ponudbe, izvedba in račun (#41–#51)](docs/razvoj/us-04-us-07-ponudbe-in-racuni.md) (delovni načrt: [mvp-ponudbe-racuni-design.md](docs/razvoj/mvp-ponudbe-racuni-design.md))
 - [Organizacija frontenda](docs/razvoj/frontend-arhitektura.md)
+- [Specifikacija 001: pregled poslovanja (US-14)](docs/specs/001-pregled-poslovanja/)
 - [Zgodovina US-03–US-05: podatki ponudnika](docs/razvoj/us-03-us-05-podatki-ponudnika.md)
