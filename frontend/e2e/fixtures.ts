@@ -123,6 +123,10 @@ function masterProject(options: Mock) {
  if (progress === 'termin') return { ...base, faza: 'termin', termin_od: null, termin_do: null };
  return progress === 'koncana' ? { ...base, izvedba_koncana_ob: '2026-11-12T16:30:00Z' } : base;
 }
+// US-14: pregled poslovanja podjetja A.
+export const businessOverview = { faze: [['pregled', 2], ['ogled', 1], ['ponudba', 3], ['termin', 0], ['izvedba', 1], ['obracun', 1], ['zakljucen', 4]].map(([faza, stevilo]) => ({ faza, stevilo })),
+ racuni: { izdani: '4880.00', placani: '3660.00', neplacani: '1220.00' } };
+
 export async function mockApi(page: Page, options: Mock = {}) {
  await page.route(`${SUPABASE}/**`, route => route.fulfill({ status: 200, json: {} }));
  await page.route('**/api/**', route => {
@@ -151,6 +155,7 @@ export async function mockApi(page: Page, options: Mock = {}) {
    return options.workers === 'napaka' ? json({ detail: 'Podatkovna baza trenutno ni na voljo.' }, 503) : json(options.workers === 'prazno' ? [] : workers);
   }
   if (/^\/podjetja\/[^/]+\/delavci\/[^/]+$/.test(path)) return json({});
+  if (/^\/podjetja\/[^/]+\/pregled$/.test(path)) return json(businessOverview);
   if (/^\/podjetja\/[^/]+\/vrste-dela$/.test(path)) return method === 'POST' ? json(trades[0], 201) : json(trades);
   if (/^\/podjetja\/[^/]+\/projekti\/[^/]+\/postavke$/.test(path)) { if (method !== 'GET') return json({}, 201); return options.items === 'napaka' ? json({ detail: 'Podatkovna baza trenutno ni na voljo.' }, 503) : json(options.items === 'prazno' ? { postavke: [], neto: '0.00', ddv: '0.00', skupaj: '0.00' } : projectItems); }
   if (/^\/podjetja\/[^/]+\/projekti\/[^/]+\/postavke\/[^/]+(\/izmere(\/[^/]+)?|\/iz-cenika)?$/.test(path)) return json({});

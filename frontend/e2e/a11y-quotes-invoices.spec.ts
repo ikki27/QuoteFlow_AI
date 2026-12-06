@@ -530,9 +530,10 @@ test('prefers-reduced-motion odstrani animacije panela in obvestil', async ({ pa
  expect(res).toEqual({ dialog: 'none', backdrop: 'none', btn: '0s' });
 });
 
-test('brez prefers-reduced-motion panel drsi (kontrolni test)', async ({ page }) => {
+test('brez prefers-reduced-motion panel drsi (kontrolni test)', async ({ page }, info) => {
  await page.emulateMedia({ reducedMotion: 'no-preference' });
  await itemsScreen(page);
  await page.getByRole('button', { name: 'Dodaj iz cenika' }).click();
- expect(await page.getByRole('dialog').evaluate(el => getComputedStyle(el).animationName)).toBe('drawer-in');
+ // Na telefonu je panel spodnji list (sheet-in), na namizju stranski panel (drawer-in).
+ expect(await page.getByRole('dialog').evaluate(el => getComputedStyle(el).animationName)).toBe(info.project.name === 'phone' ? 'sheet-in' : 'drawer-in');
 });

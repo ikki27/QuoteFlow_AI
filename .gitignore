@@ -36,6 +36,8 @@ playwright/.cache/
 # AGENTS.md, CLAUDE.md, .mcp.json in .claude/skills/ so del repozitorija; osebne nastavitve ostanejo lokalne.
 .claude/*
 !.claude/skills/
+!.claude/hooks/
+!.claude/settings.json
 .codex/
 .agent-memory/
 skills-lock.json

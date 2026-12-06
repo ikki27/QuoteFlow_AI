@@ -19,8 +19,9 @@ Vsi ukazi se izvajajo iz korena repozitorija, razen kjer je navedeno drugače.
 | E2E | — | `npm run test:e2e` (Playwright) |
 
 - Celotna aplikacija z Dockerjem: `cp .env.example .env` (če `.env` ne obstaja), nato `docker compose up --build -d`.
-- Lokalna baza: `supabase start` in `supabase db reset` (uporabi vse migracije). Testi `*_database.py` se zaženejo samo,
-  če je nastavljen `TEST_DATABASE_URL` na lokalni Supabase; sicer so preskočeni.
+- Lokalna baza: `npx supabase@latest start` in `npx supabase@latest db reset` (uporabi vse migracije; potreben Docker).
+  Testi `*_database.py` se zaženejo samo z
+  `TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres`; sicer so preskočeni.
 - CI (`.github/workflows/ci-cd.yml`) poganja iste ukaze: `lint`, `test`, `build`, ob pushu na `main` še `deploy`.
 
 ## Struktura projekta
@@ -93,7 +94,9 @@ docs/                   zasnova, obseg, podatkovni model, arhitektura, zgodbe, w
 2. Najprej test: napiši test za želeno vedenje in preveri, da pred implementacijo pade.
 3. Implementiraj najmanjšo spremembo, da test uspe.
 4. **Pred oddajo spremembe obvezno poženi lint in teste** za backend in frontend (ukazi zgoraj). Če kateri pade,
-   sprememba ni končana. Pri spremembah vmesnika aplikacijo zaženi in preveri videz na namizni in mobilni širini.
+   sprememba ni končana. Pri spremembah vmesnika aplikacijo zaženi in preveri videz na namizni in mobilni širini
+   (`npx playwright test e2e/<ime>.spec.ts`, posnetki v `frontend/test-results/screens/`).
+   Testov, ki niso tekli (npr. `*_database.py` brez lokalnega Supabase), ne prikazuj kot uspešnih.
 5. Posodobi dokumentacijo (README, `docs/razvoj/` ali spec), če se je vedenje spremenilo.
 
 ## Brez izrecne potrditve uporabnika ne spreminjaj
@@ -106,13 +109,25 @@ docs/                   zasnova, obseg, podatkovni model, arhitektura, zgodbe, w
 - `scripts/` (skrbniški postopki nad produkcijsko bazo).
 
 Prav tako brez novega izrecnega navodila ne izvajaj `git commit`, `git push`, združevanja PR-jev in ukazov, ki pišejo v
-oddaljeno bazo Supabase (ref `pexllfgutqiormnabzxp`). Skrivnosti (`.env`, ključi) nikoli ne dodajaj v Git.
+oddaljeno bazo Supabase (`vskltrufyfiysbntqgwi`, `pexllfgutqiormnabzxp`). Skrivnosti (`.env`, ključi) nikoli ne dodajaj v Git.
+
+## Senzorji in varnostne omejitve (`.claude/settings.json`)
+
+- **Hook po urejanju:** `.claude/hooks/lint-changed.mjs` se zažene po vsakem `Edit`/`Write`. Za `backend/**/*.py` požene
+  `ruff check`, za `frontend/**/*.ts(x)` `eslint`. Ob napaki agent dobi izpis in mora napako popraviti. Hook ne nadomesti
+  celotnega lint in testov pred oddajo. Uvoz in njegovo uporabo dodaj v istem urejanju, sicer hook javi neuporabljen uvoz.
+- **Prepovedano (deny):** branje in urejanje `.env`, `.env.deploy`, `.env.local`, `*.pem`, `*.key`; ukazi `rm -rf`,
+  `git push --force`/`-f`, `git reset --hard`, `git clean -fd`, `supabase db push`.
+- **Vedno vpraša (ask):** `git commit`, `git push`, `gh pr merge` ter urejanje `supabase/migrations/` in `.github/workflows/`.
+- Za vrednosti okolja uporabi `.env.example`. Osebne nastavitve (npr. odobritev MCP) sodijo v `.claude/settings.local.json`.
 
 ## Zunanji sistemi (MCP)
 
 `.mcp.json` v korenu nastavi strežnike MCP:
 
-- `supabase` — oddaljena baza QuoteFlow_AI, **samo branje** (`read_only=true`); za pregled sheme, podatkov in dnevnikov.
+- `supabase` — oddaljeni projekt »CI/CD project« (ref `vskltrufyfiysbntqgwi`), **samo branje** (`read_only=true`);
+  za pregled sheme, podatkov in dnevnikov.
 - `playwright` — brskalnik za preverjanje vmesnika in posnetke zaslona na lokalno zagnani aplikaciji.
 
-Prijava v Supabase poteka ob prvi uporabi (OAuth); žetonov ne zapisuj v repozitorij.
+Prijava v Supabase poteka ob prvi uporabi (OAuth prek `/mcp`); žetonov in gesel ne zapisuj v `.mcp.json`.
+Ob prvem zagonu `claude` v projektu strežnika odobri (ali `/mcp`).

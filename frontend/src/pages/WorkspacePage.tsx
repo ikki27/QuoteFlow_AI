@@ -15,6 +15,7 @@ import InvoicePanel from '../features/invoices/components/InvoicePanel';
 import CustomerInvoice from '../features/invoices/components/CustomerInvoice';
 import CustomerQuote from '../features/quotes/components/CustomerQuote';
 import MyProjects from '../features/projects/components/MyProjects';
+import BusinessOverview from '../features/business/components/BusinessOverview';
 import type { SupplierTab } from '../features/supplier/types';
 import Brand from '../components/Brand';
 import Icon from '../components/Icon';
@@ -88,6 +89,7 @@ export default function WorkspacePage({ client, session }: { client: SupabaseCli
    <div className="page-title"><div><h1>{company ? company.naziv : 'Moj račun'}</h1><p>{company ? `Vaše vloge pri podjetju: ${rolesAt(company.id)}.` : 'Pregled vaših poslovnih dostopov. Projekti in ponudbe bodo na voljo v naslednjih sklopih.'}</p></div></div>
    {!profile.vloge.length ? <section className="empty-state"><h2>Dostop še ni dodeljen</h2><p>Račun je ustvarjen. Za podjetje potrebujete ustrezno dodelitev poslovne vloge.</p></section> : <div className="overview">
     <MyInvitations client={client} onAccepted={() => void load(true)}/>
+    {supplier && company && <BusinessOverview key={company.id} client={client} companyId={company.id}/>}
     <div className="overview-actions">
      {supplier && <section className="panel"><h2>Podatki za ponudbe</h2><p>Urejajte postavke dela, materiale in zaloge podjetja.</p><button onClick={() => go('cenik')}>Odpri cenik <Icon name="arrow"/></button></section>}
      {admin && <section className="panel"><h2>Administracija</h2><p>Upravljanje podjetij in dodelitev poslovnih vlog.</p><button className="secondary" onClick={() => go('admin')}>Podjetja in pravice <Icon name="arrow"/></button></section>}

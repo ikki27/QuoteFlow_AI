@@ -85,6 +85,8 @@ Potek skozi vmesnik (potrebujete mojstra s podjetjem z davčno številko, cenik 
 5. Mojster preveri prejemnika in rok plačila ter izda račun; stranka ga vidi.
 6. Mojster evidentira plačilo; projekt je zaključen.
 
+Na začetni strani mojster pri izbranem podjetju vidi **pregled poslovanja** (US-14): število projektov po fazah ter vsoto izdanih, plačanih in neplačanih računov ([specifikacija 001](docs/specs/001-pregled-poslovanja/spec.md)).
+
 Avtomatsko preverjanje istega poteka (API in Supabase Auth sta nadomeščena): `cd frontend && npm run test:e2e` (`e2e/acceptance.spec.ts`). Podrobnosti: [US-04–US-07](docs/razvoj/us-04-us-07-ponudbe-in-racuni.md).
 
 ## CI/CD in namestitev
@@ -101,6 +103,32 @@ Workflow [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) se zažene
 `lint`, `test` in `build` so obvezne preverbe za združitev pull requesta v `main`.
 
 Nameščena aplikacija: https://quoteflow-ai-ikki27.netlify.app (backend: https://quoteflow-api-d6bs.onrender.com/api/health)
+
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **Claude Code** (CLI ali razširitev za VS Code).
+
+Zagon na projektu:
+
+```sh
+npm install -g @anthropic-ai/claude-code   # enkratna namestitev
+cd QuoteFlow_AI
+claude                                     # ob prvem zagonu odobri MCP strežnika iz .mcp.json
+```
+
+V VS Code namesto tega odprite mapo projekta in zaženite razširitev Claude Code. Agent ob zagonu sam prebere `CLAUDE.md`
+(ta naloži `AGENTS.md`), skille in nastavitve iz `.claude/`. Za Supabase MCP se prijavite z ukazom `/mcp`.
+
+| Datoteka | Namen |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Glavna navodila: ukazi, struktura, dokumentacija, konvencije, prepovedane spremembe, varnostne omejitve. |
+| [`CLAUDE.md`](CLAUDE.md) | Za Claude Code samo naloži `AGENTS.md`. |
+| [`.claude/skills/`](.claude/skills/) | Ponovljivi postopki: `nova-api-tocka`, `pisanje-testov`, `pisanje-adr`, `nova-specifikacija`. |
+| [`.claude/settings.json`](.claude/settings.json) | Dovoljenja (prepoved branja `.env` in ključev, nevarnih ukazov) in hook za lint po urejanju. |
+| [`.claude/hooks/lint-changed.mjs`](.claude/hooks/lint-changed.mjs) | Po vsakem urejanju zažene Ruff ali ESLint za spremenjeno datoteko. |
+| [`.mcp.json`](.mcp.json) | MCP strežnika: Supabase (samo branje) in Playwright (brskalnik). |
+| [`docs/specs/`](docs/specs/) | Specifikacije funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`). |
+| [`docs/adr/`](docs/adr/) | Arhitekturne odločitve in predloga za nove. |
 
 ## Hramba podatkov
 
@@ -124,4 +152,5 @@ Izdani računi in poslane ponudbe so nespremenljivi posnetki, ki se hranijo 10 l
 - [Administracija in US-08: delavci podjetja](docs/razvoj/admin-in-delavci-us-08.md) in [ADR-0013](docs/adr/0013-delavci-podjetja-in-skrbniski-pregled-vlog.md)
 - [US-04–US-07: ponudbe, izvedba in račun (#41–#51)](docs/razvoj/us-04-us-07-ponudbe-in-racuni.md) (delovni načrt: [mvp-ponudbe-racuni-design.md](docs/razvoj/mvp-ponudbe-racuni-design.md))
 - [Organizacija frontenda](docs/razvoj/frontend-arhitektura.md)
+- [Specifikacija 001: pregled poslovanja (US-14)](docs/specs/001-pregled-poslovanja/)
 - [Zgodovina US-03–US-05: podatki ponudnika](docs/razvoj/us-03-us-05-podatki-ponudnika.md)

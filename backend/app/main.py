@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
-from app.routers import identity, admin, prosnje, cenik, materiali, projekti, ponudbe, racuni, vrste_dela, postavke, delavci, povabila
+from app.routers import identity, admin, prosnje, cenik, materiali, projekti, ponudbe, racuni, vrste_dela, postavke, delavci, povabila, pregled
 from app.database import database_readiness
 from app.errors import register
 from app.pricing import CalculationInput, CalculationResult, calculate
@@ -23,7 +23,7 @@ def demo_calculate(data: CalculationInput):
     # Public demonstration endpoint: inputs are not trusted supplier records.
     return calculate(data)
 
-for module in (identity, admin, prosnje, cenik, materiali, projekti, ponudbe, racuni, vrste_dela, postavke, delavci, povabila):
+for module in (identity, admin, prosnje, cenik, materiali, projekti, ponudbe, racuni, vrste_dela, postavke, delavci, povabila, pregled):
     app.include_router(module.router, prefix='/api')
 
 register(app)
