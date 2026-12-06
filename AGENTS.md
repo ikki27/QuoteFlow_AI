@@ -108,6 +108,16 @@ docs/                   zasnova, obseg, podatkovni model, arhitektura, zgodbe, w
 Prav tako brez novega izrecnega navodila ne izvajaj `git commit`, `git push`, združevanja PR-jev in ukazov, ki pišejo v
 oddaljeno bazo Supabase (ref `pexllfgutqiormnabzxp`). Skrivnosti (`.env`, ključi) nikoli ne dodajaj v Git.
 
+## Senzorji in varnostne omejitve (`.claude/settings.json`)
+
+- **Hook po urejanju:** `.claude/hooks/lint-changed.mjs` se zažene po vsakem `Edit`/`Write`. Za `backend/**/*.py` požene
+  `ruff check`, za `frontend/**/*.ts(x)` `eslint`. Ob napaki agent dobi izpis in mora napako popraviti. Hook ne nadomesti
+  celotnega lint in testov pred oddajo.
+- **Prepovedano (deny):** branje in urejanje `.env`, `.env.deploy`, `.env.local`, `*.pem`, `*.key`; ukazi `rm -rf`,
+  `git push --force`/`-f`, `git reset --hard`, `git clean -fd`, `supabase db push`.
+- **Vedno vpraša (ask):** `git commit`, `git push`, `gh pr merge` ter urejanje `supabase/migrations/` in `.github/workflows/`.
+- Za vrednosti okolja uporabi `.env.example`. Osebne nastavitve (npr. odobritev MCP) sodijo v `.claude/settings.local.json`.
+
 ## Zunanji sistemi (MCP)
 
 `.mcp.json` v korenu nastavi strežnike MCP:
@@ -115,4 +125,5 @@ oddaljeno bazo Supabase (ref `pexllfgutqiormnabzxp`). Skrivnosti (`.env`, ključ
 - `supabase` — oddaljena baza QuoteFlow_AI, **samo branje** (`read_only=true`); za pregled sheme, podatkov in dnevnikov.
 - `playwright` — brskalnik za preverjanje vmesnika in posnetke zaslona na lokalno zagnani aplikaciji.
 
-Prijava v Supabase poteka ob prvi uporabi (OAuth); žetonov ne zapisuj v repozitorij.
+Prijava v Supabase poteka ob prvi uporabi (OAuth prek `/mcp`); žetonov in gesel ne zapisuj v `.mcp.json`.
+Ob prvem zagonu `claude` v projektu strežnika odobri (ali `/mcp`).

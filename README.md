@@ -102,6 +102,32 @@ Workflow [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) se zažene
 
 Nameščena aplikacija: https://quoteflow-ai-ikki27.netlify.app (backend: https://quoteflow-api-d6bs.onrender.com/api/health)
 
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **Claude Code** (CLI ali razširitev za VS Code).
+
+Zagon na projektu:
+
+```sh
+npm install -g @anthropic-ai/claude-code   # enkratna namestitev
+cd QuoteFlow_AI
+claude                                     # ob prvem zagonu odobri MCP strežnika iz .mcp.json
+```
+
+V VS Code namesto tega odprite mapo projekta in zaženite razširitev Claude Code. Agent ob zagonu sam prebere `CLAUDE.md`
+(ta naloži `AGENTS.md`), skille in nastavitve iz `.claude/`. Za Supabase MCP se prijavite z ukazom `/mcp`.
+
+| Datoteka | Namen |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Glavna navodila: ukazi, struktura, dokumentacija, konvencije, prepovedane spremembe, varnostne omejitve. |
+| [`CLAUDE.md`](CLAUDE.md) | Za Claude Code samo naloži `AGENTS.md`. |
+| [`.claude/skills/`](.claude/skills/) | Ponovljivi postopki: `nova-api-tocka`, `pisanje-testov`, `pisanje-adr`, `nova-specifikacija`. |
+| [`.claude/settings.json`](.claude/settings.json) | Dovoljenja (prepoved branja `.env` in ključev, nevarnih ukazov) in hook za lint po urejanju. |
+| [`.claude/hooks/lint-changed.mjs`](.claude/hooks/lint-changed.mjs) | Po vsakem urejanju zažene Ruff ali ESLint za spremenjeno datoteko. |
+| [`.mcp.json`](.mcp.json) | MCP strežnika: Supabase (samo branje) in Playwright (brskalnik). |
+| [`docs/specs/`](docs/specs/) | Specifikacije funkcionalnosti (`spec.md`, `plan.md`, `tasks.md`). |
+| [`docs/adr/`](docs/adr/) | Arhitekturne odločitve in predloga za nove. |
+
 ## Hramba podatkov
 
 Izdani računi in poslane ponudbe so nespremenljivi posnetki, ki se hranijo 10 let (ZDDV-1, ZGD-1; GDPR člen 17(3)(b)). Tuji ključi na uporabnika so `RESTRICT`, zato stranke z računi ni mogoče trdo izbrisati; postopek anonimizacije je odprt ([#104](https://github.com/mocaales/QuoteFlow_AI/issues/104)). Naslov prejemnika na računu je kraj izvedbe, razen če ga mojster ob izdaji spremeni.
