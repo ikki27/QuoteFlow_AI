@@ -104,3 +104,9 @@ test('mojster izvede delo, izda račun in evidentira plačilo; stranka po osvež
  await expect(page.getByText('Plačan').first()).toBeVisible();
  await expect(page.getByRole('group', { name: 'Vsote računa' })).toContainText(/1\.?220,00\s?€/);
 });
+
+test('ZAČASNO: namerno neuspešen test za preizkus videa in komentarja', async ({ page }) => {
+ await mockFlow(page, projektObstaja); await signIn(page);
+ await odpri(page, 'Projekti');
+ await expect(page.getByText('Tega besedila ni na strani')).toBeVisible();
+});
