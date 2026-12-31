@@ -196,9 +196,11 @@ export async function signIn(page: Page) {
 
 // Stateful walk-through (#51): projekt -> ponudba -> pošiljanje -> sprejem stranke -> termin -> izvedba -> račun -> plačilo.
 // Zneski: 1 postavka, 8 m2 x 125,00 = 1.000,00 neto, 22 % DDV = 220,00, skupaj 1.220,00.
-export async function mockFlow(page: Page) {
+// `start` postavi začetno stanje (npr. že poslano ponudbo), da posamezen tok ne ponavlja prejšnjih korakov.
+export type FlowState = { created: boolean; faza: string; quote: null | 'osnutek' | 'poslana' | 'sprejeta'; lines: boolean; item: boolean; edited: boolean; termin: boolean; koncana: boolean; invoice: 'osnutek' | 'izdan' | 'placan'; rec: null | { prejemnik_naziv: string; prejemnik_naslov: string; zapade_dne: string } };
+export async function mockFlow(page: Page, start: Partial<FlowState> = {}) {
  await mockApi(page);
- const s = { created: false, faza: 'pregled', quote: null as null | 'osnutek' | 'poslana' | 'sprejeta', lines: false, item: false, edited: false, termin: false, koncana: false, invoice: 'osnutek' as 'osnutek' | 'izdan' | 'placan', rec: null as null | { prejemnik_naziv: string; prejemnik_naslov: string; zapade_dne: string } };
+ const s: FlowState = { created: false, faza: 'pregled', quote: null, lines: false, item: false, edited: false, termin: false, koncana: false, invoice: 'osnutek', rec: null, ...start };
  const line = { id: 'fl1', postavka_cenika_id: null, zaporedje: 1, naziv: 'Beljenje sten', opis: 'Dve plasti', vrsta_dela: 'Beljenje', enota: 'm2', cena_na_enoto: '125.0000', kolicina: '1.0000', izmera_skupaj: '8.0000', popust: '0.000000', stopnja_ddv: '0.220000', neto: '1000.00', ddv: '220.00', koncna_cena: '1220.00', materiali: [] };
  const itemRow = () => ({ ...itemBase, id: 'fi1', zaporedje: 1, naziv: 'Beljenje sten', opis: 'Dve plasti', vrsta_dela_id: 'v4', vrsta_dela: 'Beljenje', enota: 'm2', cena_na_enoto: '125.0000', izmera_skupaj: s.lines ? '8.0000' : '0.0000', neto: s.lines ? '1000.00' : '0.00', ddv: s.lines ? '220.00' : '0.00', koncna_cena: s.lines ? '1220.00' : '0.00', izmere: s.lines ? [{ id: 'fz1', zaporedje: 1, odstej: false, kosi: '1.0000', dolzina: '4.0000', visina: '2.0000', sirina: null, vrednost: '8.0000' }] : [] });
  const quote = () => ({ id: 'fq1', stevilka: 'P-2026-002', razlicica: 1, stanje: s.quote ?? 'osnutek', poslano_ob: s.quote && s.quote !== 'osnutek' ? '2026-11-06T09:00:00Z' : null, odgovorjeno_ob: s.quote === 'sprejeta' ? '2026-11-07T10:00:00Z' : null, velja_do: '2026-12-06', nadomescena: false,

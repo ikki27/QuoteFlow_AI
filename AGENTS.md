@@ -27,6 +27,9 @@ Vsi ukazi se izvajajo iz korena repozitorija, razen kjer je navedeno drugače.
   Testi `*_database.py` se zaženejo samo z
   `TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres`; sicer so preskočeni.
 - CI (`.github/workflows/ci-cd.yml`) poganja iste ukaze: `lint`, `test`, `build`, ob pushu na `main` še `deploy`.
+  Ob PR v `main` še `e2e` (`e2e/uporabniski-tokovi.spec.ts`, video neuspelega testa kot artefakt in komentar) in `megalinter`
+  (`.mega-linter.yml`: Ruff, ESLint, jscpd, Semgrep z `.semgrep/agent-bliznjice.yml`, Trivy; samo spremenjene datoteke).
+  `.github/workflows/agent-scan.yml` (Snyk Agent Scan, secret `SNYK_TOKEN`) teče samo ob spremembi skillov ali `.mcp.json`.
 
 ## Struktura projekta
 
@@ -66,6 +69,8 @@ docs/                   zasnova, obseg, podatkovni model, arhitektura, zgodbe, w
 - `pisanje-testov` — testi po konvencijah projekta (pytest, Vitest), najprej test.
 - `pisanje-adr` — nov zapis arhitekturne odločitve.
 - `nova-specifikacija` — `spec.md`, `plan.md` in `tasks.md` za novo funkcionalnost.
+- `pregled-skladnosti` — po združitvi PR primerja spremembe s specifikacijami in ADR-ji ter pripravi povzetek odstopanj
+  (primer: `docs/razvoj/pregledi/pr-10-skladnost.md`).
 
 ## Konvencije kodiranja in poimenovanja
 

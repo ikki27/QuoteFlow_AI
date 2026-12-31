@@ -6,7 +6,8 @@ export default defineConfig({
  outputDir: './test-results/playwright',
  fullyParallel: true,
  reporter: [['list']],
- use: { baseURL: 'http://127.0.0.1:5174', locale: 'sl-SI', timezoneId: 'Europe/Ljubljana' },
+ // Videoposnetek ostane samo pri neuspelem testu; CI ga naloži kot artefakt (test-results/playwright/**/video.webm).
+ use: { baseURL: 'http://127.0.0.1:5174', locale: 'sl-SI', timezoneId: 'Europe/Ljubljana', video: 'retain-on-failure' },
  projects: [
   { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   { name: 'phone', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },

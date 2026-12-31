@@ -1,0 +1,65 @@
+# MegaLinter: analiza kode ob pull requestu v main (glej .github/workflows/ci-cd.yml, job megalinter).
+# Dokumentacija: https://megalinter.io/latest/configuration/
+
+# Preverjajo se samo datoteke, spremenjene v pull requestu (glede na main).
+VALIDATE_ALL_CODEBASE: false
+DEFAULT_BRANCH: main
+
+ENABLE_LINTERS:
+  # Kakovost kode: backend (Python) in frontend (TypeScript)
+  - PYTHON_RUFF
+  - TYPESCRIPT_ES
+  # Podvojena koda
+  - COPYPASTE_JSCPD
+  # Varnost kode in odvisnosti
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+# Ruff: pravila projekta (backend/pyproject.toml) in še potencialne napake (B), neustrezna obravnava izjem
+# (BLE, S110) ter preveč kompleksne funkcije (C901). Nastavitve so v backend/ruff-analiza.toml.
+PYTHON_RUFF_CONFIG_FILE: backend/ruff-analiza.toml
+PYTHON_RUFF_RULES_PATH: .
+
+# ESLint: konfiguracija frontenda in še nedosegljiva koda, prazni bloki, kompleksnost, neuporabljene spremenljivke.
+# Uvozi vtičnike iz frontend/node_modules, zato CI pred MegaLinterjem zažene npm ci.
+TYPESCRIPT_ES_CONFIG_FILE: frontend/eslint.analiza.config.js
+TYPESCRIPT_ES_RULES_PATH: .
+TYPESCRIPT_ES_FILTER_REGEX_INCLUDE: (frontend/)
+
+# jscpd: prag podvajanja in izključitve so v .jscpd.json.
+COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
+COPYPASTE_JSCPD_RULES_PATH: .
+
+# Semgrep: varnostna pravila za sklad (Python/FastAPI, TypeScript/React, skrivnosti) in lastna pravila za bližnjice agentov.
+# --baseline-commit poroča samo ugotovitve, ki so nove glede na main.
+REPOSITORY_SEMGREP_RULESETS:
+  - p/python
+  - p/fastapi
+  - p/typescript
+  - p/react
+  - p/secrets
+  - .semgrep/agent-bliznjice.yml
+REPOSITORY_SEMGREP_ARGUMENTS:
+  - --baseline-commit=origin/main
+
+# Trivy: znane ranljivosti v odvisnostih frontenda (package-lock.json) in backenda (requirements*.txt).
+# Privzeti pregled nastavitev (misconfig, npr. Dockerfile) je izklopljen, ker tu preverjamo samo odvisnosti.
+REPOSITORY_TRIVY_COMMAND_REMOVE_ARGUMENTS:
+  - --scanners
+  - vuln,misconfig
+REPOSITORY_TRIVY_ARGUMENTS:
+  - --scanners=vuln
+  - --severity
+  - HIGH,CRITICAL
+  - --ignore-unfixed
+
+# Izpusti odvisnosti, gradnjo, poročila in generirano kodo.
+FILTER_REGEX_EXCLUDE: (node_modules/|\.venv/|dist/|build/|coverage/|htmlcov/|test-results/|playwright-report/|megalinter-reports/)
+
+# Rezultati: komentar k PR in artefakt.
+GITHUB_COMMENT_REPORTER: true
+GITHUB_STATUS_REPORTER: false
+TEXT_REPORTER: true
+SARIF_REPORTER: false
+SHOW_ELAPSED_TIME: true
+FLAVOR_SUGGESTIONS: false

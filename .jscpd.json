@@ -1,0 +1,25 @@
+{
+  "threshold": 5,
+  "minLines": 8,
+  "minTokens": 70,
+  "reporters": ["console"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/.venv/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/htmlcov/**",
+    "**/test-results/**",
+    "**/playwright-report/**",
+    "**/megalinter-reports/**",
+    "**/package-lock.json",
+    "**/requirements*.txt",
+    "**/*.lock",
+    "supabase/migrations/**",
+    "docs/**",
+    "**/*.md",
+    "**/*.svg"
+  ],
+  "gitignore": true
+}
