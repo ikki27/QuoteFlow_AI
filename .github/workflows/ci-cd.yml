@@ -104,6 +104,87 @@ jobs:
           name: backend-build
           path: backend/build/
 
+  e2e:
+    # Pet glavnih uporabniških tokov (frontend/e2e/uporabniski-tokovi.spec.ts) ob pull requestu v main.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Namestitev in brskalnik
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: E2E-testi
+        working-directory: frontend
+        run: npx playwright test e2e/uporabniski-tokovi.spec.ts --project=desktop
+
+      - name: Naloži videoposnetke neuspelih testov
+        id: video
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-videoposnetki
+          path: frontend/test-results/playwright/
+      - name: Komentar k PR z videoposnetkom
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_URL: ${{ steps.video.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "### ❌ E2E-testi niso uspeli
+
+          Videoposnetki neuspelih testov (video.webm): [prenesi artefakt e2e-videoposnetki]($ARTIFACT_URL)
+
+          Izpis zagona: $RUN_URL"
+      - name: Komentar k PR ob uspehu
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "### ✅ E2E-testi uspešni (5 uporabniških tokov)"
+
+  megalinter:
+    # Analiza kode spremenjenih datotek (.mega-linter.yml) ob pull requestu v main; rezultat doda kot komentar k PR.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # za primerjavo z main (spremenjene datoteke, Semgrep baseline)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Vtičniki ESLint za konfiguracijo frontenda
+        working-directory: frontend
+        run: npm ci
+      - name: MegaLinter
+        uses: oxsecurity/megalinter@v9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Naloži poročila MegaLinter
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: megalinter-reports
+          path: |
+            megalinter-reports
+            mega-linter.log
+
   deploy:
     needs: [lint, build, test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

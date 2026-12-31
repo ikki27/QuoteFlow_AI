@@ -1,0 +1,64 @@
+# Lastna pravila Semgrep za pogoste bližnjice pri razvoju z agenti (zažene jih MegaLinter, REPOSITORY_SEMGREP).
+rules:
+  - id: python-except-pass
+    languages: [python]
+    severity: ERROR
+    message: "Prazna obravnava izjeme (except ...: pass) skrije napako. Izjemo obravnavaj, zapiši v dnevnik ali jo posreduj naprej."
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          except:
+              pass
+      - pattern: |
+          try:
+              ...
+          except $E:
+              pass
+
+  - id: ts-prazen-catch
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Prazen catch skrije napako. Napako prikaži uporabniku, zapiši ali jo posreduj naprej.
+    pattern: |
+      try { ... } catch ($E) {}
+
+  - id: python-not-implemented
+    languages: [python]
+    severity: ERROR
+    message: Nedokončana implementacija (NotImplementedError). Funkcionalnost dokončaj ali je ne vključi v PR.
+    pattern-either:
+      - pattern: raise NotImplementedError
+      - pattern: raise NotImplementedError(...)
+
+  - id: ts-test-only
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: test.only/describe.only/it.only izključi vse ostale teste. Odstrani .only.
+    pattern-either:
+      - pattern: test.only(...)
+      - pattern: test.describe.only(...)
+      - pattern: describe.only(...)
+      - pattern: it.only(...)
+
+  - id: ts-test-skip
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Brezpogojno preskočen test (test.skip/it.skip/describe.skip). Test popravi ali odstrani; pogojni test.skip(pogoj, razlog) je dovoljen.
+    pattern-either:
+      - pattern: test.skip("$NAME", ...)
+      - pattern: test.describe.skip(...)
+      - pattern: describe.skip(...)
+      - pattern: it.skip(...)
+
+  - id: python-pytest-skip
+    languages: [python]
+    severity: ERROR
+    message: Brezpogojno preskočen test (@pytest.mark.skip). Uporabi pytest.mark.skipif s pogojem ali test popravi.
+    pattern-either:
+      - pattern: |
+          @pytest.mark.skip
+          def $F(...): ...
+      - pattern: |
+          @pytest.mark.skip(...)
+          def $F(...): ...

@@ -1,0 +1,69 @@
+name: Varnostni pregled konfiguracije agenta
+
+# Snyk Agent Scan pregleda skille in konfiguracijo MCP, samo ko pull request v main spremeni te datoteke.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.claude/skills/**'
+      - '**/SKILL.md'
+      - '.mcp.json'
+      - '.github/mcp.json'
+      - '.claude/settings.json'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - 'mcp-server/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  agent-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+
+      # Strežniki MCP se ne zaženejo: brez --dangerously-run-mcp-servers in s stdin /dev/null skener vsak strežnik zavrne.
+      # (--ci zahteva --dangerously-run-mcp-servers, zato rezultat ocenimo sami iz izpisa JSON.)
+      - name: Snyk Agent Scan (.mcp.json in skilli)
+        id: scan
+        shell: bash # GitHub doda -eo pipefail, zato napaka skripta ob | tee podre korak
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          uvx snyk-agent-scan@latest scan --json --suppress-mcpserver-io=true .mcp.json .claude/skills < /dev/null > agent-scan.json
+          python3 - <<'EOF' | tee agent-scan.txt
+          import json, sys
+          data = json.load(open('agent-scan.json'))
+          problems = []
+          for p in data.get('scan_path_responses', []):
+              for kind in ('server_risks', 'skill_risks'):
+                  for c in p.get(kind) or []:
+                      for risk, r in (c.get('risk_indexes') or {}).items():
+                          problems.append(f"{p['path']} › {c['name']}: {risk} (score {r.get('score')}) – {r.get('evidence', '')[:300]}")
+                      err = c.get('error') or {}
+                      if err.get('is_failure') and err.get('category') != 'user_declined':
+                          problems.append(f"{p['path']} › {c['name']}: napaka {err.get('category')}: {err.get('message')}")
+              print(f"Pregledano: {p['path']} (strežniki MCP: {len(p.get('server_risks') or [])}, skilli: {len(p.get('skill_risks') or [])})")
+          print('\n'.join(problems) if problems else 'Ni ugotovitev.')
+          sys.exit(1 if problems else 0)
+          EOF
+
+      - name: Komentar k PR z rezultatom
+        if: always() && steps.scan.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.scan.outcome }}
+        run: |
+          {
+            if [ "$OUTCOME" = "success" ]; then echo "### ✅ Snyk Agent Scan: brez ugotovitev"; else echo "### ❌ Snyk Agent Scan: najdene težave"; fi
+            echo
+            echo "Pregledano: \`.mcp.json\`, \`.claude/skills/\`"
+            echo
+            echo '```'
+            tail -c 60000 agent-scan.txt 2>/dev/null || echo "Skener se ni izvedel (preveri SNYK_TOKEN in izpis zagona)."
+            echo '```'
+          } > komentar.md
+          gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body-file komentar.md
