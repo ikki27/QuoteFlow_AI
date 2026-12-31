@@ -33,7 +33,13 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
-          uvx snyk-agent-scan@latest scan --json --suppress-mcpserver-io=true .mcp.json .claude/skills < /dev/null > agent-scan.json
+          uvx snyk-agent-scan@latest scan --json --suppress-mcpserver-io=true .mcp.json .claude/skills < /dev/null > agent-scan.json 2> agent-scan.log || koda=$?
+          cat agent-scan.log
+          if [ "${koda:-0}" -ne 0 ] && grep -q 'Scan failed' agent-scan.log; then
+            echo 'izveden=ne' >> "$GITHUB_OUTPUT"
+            sed -n '/Scan failed/,$p' agent-scan.log > agent-scan.txt
+            exit 1
+          fi
           python3 - <<'EOF' | tee agent-scan.txt
           import json, sys
           data = json.load(open('agent-scan.json'))
@@ -50,15 +56,17 @@ jobs:
           print('\n'.join(problems) if problems else 'Ni ugotovitev.')
           sys.exit(1 if problems else 0)
           EOF
+          exit "${koda:-0}"
 
       - name: Komentar k PR z rezultatom
         if: always() && steps.scan.outcome != 'skipped'
         env:
           GH_TOKEN: ${{ github.token }}
           OUTCOME: ${{ steps.scan.outcome }}
+          IZVEDEN: ${{ steps.scan.outputs.izveden }}
         run: |
           {
-            if [ "$OUTCOME" = "success" ]; then echo "### ✅ Snyk Agent Scan: brez ugotovitev"; else echo "### ❌ Snyk Agent Scan: najdene težave"; fi
+            if [ "$OUTCOME" = "success" ]; then echo "### ✅ Snyk Agent Scan: brez ugotovitev"; elif [ "$IZVEDEN" = "ne" ]; then echo "### ⚠️ Snyk Agent Scan: pregled se ni izvedel"; else echo "### ❌ Snyk Agent Scan: najdene težave"; fi
             echo
             echo "Pregledano: \`.mcp.json\`, \`.claude/skills/\`"
             echo

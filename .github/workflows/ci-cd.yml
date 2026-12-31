@@ -107,7 +107,7 @@ jobs:
   e2e:
     # Pet glavnih uporabniških tokov (frontend/e2e/uporabniski-tokovi.spec.ts) ob pull requestu v main.
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.56 novejšega Ubuntuja (ubuntu-latest) še ne podpira
     permissions:
       contents: read
       pull-requests: write

@@ -16,7 +16,7 @@ export default [
   },
   {
     // Lažni API za E2E je ena preslikava poti v odgovore; kompleksnost tu ni težava vzdržljivosti.
-    files: ['e2e/fixtures.ts'],
+    files: ['**/e2e/fixtures.ts'],
     rules: { complexity: 'off' },
   },
 ]

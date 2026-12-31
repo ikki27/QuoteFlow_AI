@@ -43,9 +43,12 @@ REPOSITORY_SEMGREP_ARGUMENTS:
   - --baseline-commit=origin/main
 
 # Trivy: znane ranljivosti v odvisnostih frontenda (package-lock.json) in backenda (requirements*.txt).
-REPOSITORY_TRIVY_ARGUMENTS:
+# Privzeti pregled nastavitev (misconfig, npr. Dockerfile) je izklopljen, ker tu preverjamo samo odvisnosti.
+REPOSITORY_TRIVY_COMMAND_REMOVE_ARGUMENTS:
   - --scanners
-  - vuln
+  - vuln,misconfig
+REPOSITORY_TRIVY_ARGUMENTS:
+  - --scanners=vuln
   - --severity
   - HIGH,CRITICAL
   - --ignore-unfixed
